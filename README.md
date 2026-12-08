@@ -62,29 +62,24 @@ Los notebooks pueden ser ejecutados en Google Colab de forma individual y auto-s
 - [MCP con LangChain y Ollama](./Sesion6/2-mcp-langchain-ollama.ipynb)
 - [Chatbot con MCP, Ollama y Gradio](./Sesion6/3-chatbot-con-mcp-y-gradio.ipynb) *(opcional avanzado)*
 
-## Entregables y autograding (GitHub Actions)
+---
 
-Cada sesión tiene una tarea semanal que se entrega como un **Pull Request desde tu fork** de este repositorio. El PR **nunca se mergea**: su único propósito es disparar la validación y la pre-calificación automática de tu notebook.
+## Entregables y calificación automática (estudiantes)
 
-### Cómo entregar (una sesión por PR)
+Cada sesión tiene una tarea semanal. Para entregarla:
 
-1. Haz **fork** de este repositorio.
-2. Crea una **rama nueva desde `main`** de tu fork (nunca desde la rama de una entrega anterior). Desde la web: *Branches → New branch → base: `main`*, nombre sugerido `entrega-sesionN`.
+1. Haz **fork** de este repositorio a tu cuenta de GitHub.
+2. Cada semana, crea una **rama nueva desde `main`** de tu fork (nunca desde la rama de una entrega anterior). Desde la web: *Branches → New branch → base: `main`*, nombre sugerido `entrega-sesionN`.
 3. Sube tu notebook con *Add file → Upload files* a la ruta exacta:
    ```
    SesionN/entregas/<tu-usuario-de-github>.ipynb
    ```
-4. Abre el PR contra este repositorio con un título que empiece con `[SesionN]`, p. ej. `[Sesion2] Clasificación de reseñas con BERT`.
-5. **La primera vez** que abras un PR verás que los workflows piden aprobación: avísale al profesor para que haga clic en *Approve and run* una sola vez; de ahí en adelante todo corre automático.
-6. Revisa el resultado en la pestaña **Checks** del PR (validación automática) y en los **comentarios** del PR (reporte con la rúbrica). Itera con nuevos commits al mismo PR.
+4. Abre un **Pull Request** contra este repositorio (`Ohtar10/icesi-nlp`) con el título empezando en `[SesionN]`, p. ej. `[Sesion2] Clasificación de reseñas con BERT`.
+5. **La primera vez** que abras un PR verás que los workflows requieren aprobación: avísale al profesor para que haga clic en "Approve and run" una única vez; después todo será automático.
+6. Revisa el resultado en la pestaña **Checks** del PR (validación automática) y en los **comentarios del PR** (reporte de calificación según la rúbrica). Itera subiendo nuevos commits al mismo PR.
 
-### Reglas
-
-- **Un PR = una sesión.** El PR solo puede contener tu archivo `SesionN/entregas/<tu-usuario>.ipynb`.
+### Reglas importantes
+- **Un PR = una sesión.** El PR debe contener únicamente tu notebook en `SesionN/entregas/<tu-usuario>.ipynb`.
 - No modifiques los notebooks de referencia (`SesionN/*.ipynb`), ni las carpetas `.github/` o `grading/`.
-- Ejecuta todas las celdas antes de entregar (Kernel → Restart & Run All) para que el notebook tenga salidas de ejecución.
-- El nombre del archivo debe ser exactamente tu usuario de GitHub.
-
-### ¿Qué evalúa el autograding?
-
-La rúbrica (en [`grading/rubric.md`](grading/rubric.md)) califica 4 dimensiones de 0 a 2 puntos cada una: notebook completo, reproducibilidad (por las salidas presentes), implementación sobre un dataset nuevo e innovación, más un score de contenido generado por IA que penaliza la nota. La calificación final la confirma el profesor.
+- Ejecuta todas las celdas antes de enviar (Kernel → Restart & Run All) para que el notebook incluya las salidas.
+- Los PRs **nunca se mergean**: existen solo para ejecutar la validación y la calificación automática sobre tu trabajo.

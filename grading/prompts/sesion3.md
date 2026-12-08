@@ -1,8 +1,8 @@
 # Sesión 3: Clasificación de Texto con HuggingFace
 
-Notebook de referencia de la sesión: `1-text-classification-with-hf.ipynb`.
+Notebook de referencia: `Sesion3/1-text-classification-with-hf.ipynb`.
 
-## Prompt de assessment para el estudiante
+## Prompt de evaluación
 - Utilizar modelos preentrenados de HuggingFace para clasificación de texto.
 - Adaptar el modelo a un nuevo dataset de clasificación diferente al del ejemplo.
 - Experimentar con diferentes modelos preentrenados (BERT, RoBERTa, DistilBERT, etc.).

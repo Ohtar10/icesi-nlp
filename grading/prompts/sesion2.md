@@ -1,8 +1,8 @@
 # Sesión 2: Transformers from Scratch
 
-Notebook de referencia de la sesión: `1-transformers-from-scratch.ipynb`.
+Notebook de referencia: `Sesion2/1-transformers-from-scratch.ipynb`.
 
-## Prompt de assessment para el estudiante
+## Prompt de evaluación
 - Implementar un modelo Transformer desde cero basado en el notebook de referencia.
 - Aplicar el modelo a un nuevo caso de uso con datos diferentes.
 - Experimentar con diferentes configuraciones de hiperparámetros (número de capas, cabezas de atención, dimensión de embeddings).

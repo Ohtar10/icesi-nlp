@@ -1,53 +1,74 @@
-name: grade-submission
-
-# Phase 2: LLM grading + rubric report posted as a PR comment.
-# workflow_run executes on the DEFAULT branch's copy of this file, with access
-# to repo secrets and a write-capable GITHUB_TOKEN — this is the privileged
-# phase. It re-reads the PR content via the API and never trusts phase 1.
-# pull_request_target is deliberately NOT used (blocked in public repos and
-# unsafe with forks).
+# Phase 2: LLM-as-judge grading. Triggered by workflow_run so it executes in
+# the BASE repo context (default branch's workflow file, secrets available,
+# GITHUB_TOKEN with pull-requests: write). It re-fetches the real PR content
+# via the API and never trusts phase-1 artifacts.
+name: grade-pr
 
 on:
   workflow_run:
-    workflows: ['validate-submission']
+    workflows: [validate-pr]
     types: [completed]
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        description: 'PR number to grade (manual testing)'
-        required: true
-        type: string
 
 permissions:
   contents: read
   pull-requests: write
-  issues: write
 
 concurrency:
-  group: grade-pr-${{ github.event.inputs.pr_number || github.event.workflow_run.head_sha }}
+  group: grade-pr-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   grade:
+    # Only grade when the validation phase succeeded.
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Checkout default branch (grading config comes from here)
+      # Default checkout = default branch: grading scripts always come from the base repo.
+      - name: Checkout base repo (grading scripts)
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Grade submission with LLM judge
+      - name: Install dependencies
+        run: pip install --quiet nbformat requests
+
+      - name: Download submission metadata from validate-pr run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: submission-pr-*
+          merge-multiple: true
+          path: submission-meta
+
+      - name: Grade with LLM
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.inputs.pr_number }}
-          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BASE_REF: ${{ github.event.repository.default_branch }}
+          META_DIR: submission-meta
+          OUT_DIR: grade-out
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GRADER_MODEL: gemini-2.5-flash
+          # If the secret is not configured yet, run in mock mode so the
+          # pipeline can be tested end-to-end without an API key.
+          GRADER_MOCK: ${{ secrets.GEMINI_API_KEY == '' }}
         run: python grading/grade.py
+
+      - name: Post report as PR comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR=$(jq -r '.pr_number' submission-meta/metadata.json)
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file grade-out/report.md
+
+      - name: Upload grade report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grade-report-run-${{ github.run_id }}
+          path: grade-out/
+          retention-days: 30

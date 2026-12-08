@@ -1,14 +1,15 @@
-# Entregables — Sesión 5
+# Entregables de esta sesión
 
-Coloca aquí tu notebook de entrega con el nombre de tu usuario de GitHub:
+Coloca aquí **un único notebook** con tu entregable de esta sesión, nombrado con tu usuario de GitHub:
 
 ```
-Sesion5/entregas/<tu-usuario-de-github>.ipynb
+SesionN/entregas/<tu-usuario-de-github>.ipynb
 ```
 
 Reglas:
-- Un PR = una sesión. El título del PR debe empezar con `[Sesion5]`, p. ej. `[Sesion5] Mi caso de uso`.
-- Crea la rama del PR siempre desde `main` de tu fork (nunca desde la rama de otra entrega).
+- Un PR = una sesión. Abre un PR por sesión con el título empezando en `[SesionN]`, p. ej. `[Sesion2] Mi caso de clasificación`.
+- Crea la rama del PR **siempre desde `main`** de tu fork (nunca desde la rama de una entrega anterior).
 - No modifiques los notebooks de referencia de la sesión ni las carpetas `.github/` o `grading/`.
-- Ejecuta todas las celdas antes de entregar (Kernel → Restart & Run All) para que el notebook tenga salidas.
-- Al abrir el PR verás los chequeos automáticos en la pestaña **Checks** y el reporte con la rúbrica en los **comentarios** del PR.
+- Ejecuta todas las celdas antes de enviar (Kernel → Restart & Run All) para que el notebook tenga salidas.
+- El pipeline valida el PR (pestaña **Checks**) y publica un reporte con la rúbrica como **comentario del PR**.
+- La primera vez que abras un PR, los workflows pedirán aprobación del profesor (una sola vez por estudiante).
