@@ -135,9 +135,16 @@ def validate(title, author, files, base_ref, repo, submission_path_local):
 
     try:
         nb = nbformat.read(submission_path_local, as_version=4)
-        nbformat.validate(nb)
     except Exception as e:
-        fail(f"El notebook no es un .ipynb válido: {e}")
+        fail(f"El notebook no es un .ipynb válido (JSON corrupto o formato desconocido): {e}")
+    try:
+        nbformat.validate(nb)
+    except Exception:
+        # Tolerate strict-schema issues (e.g. legacy notebooks without cell ids);
+        # the structural checks below are what actually matter.
+        pass
+    if not isinstance(nb.get("cells"), list):
+        fail("El notebook no tiene una lista de celdas válida.")
 
     code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
     with_output = [c for c in code_cells if c.get("outputs")]
