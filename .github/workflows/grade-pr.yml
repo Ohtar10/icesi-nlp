@@ -1,0 +1,53 @@
+name: grade-submission
+
+# Phase 2: LLM grading + rubric report posted as a PR comment.
+# workflow_run executes on the DEFAULT branch's copy of this file, with access
+# to repo secrets and a write-capable GITHUB_TOKEN — this is the privileged
+# phase. It re-reads the PR content via the API and never trusts phase 1.
+# pull_request_target is deliberately NOT used (blocked in public repos and
+# unsafe with forks).
+
+on:
+  workflow_run:
+    workflows: ['validate-submission']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to grade (manual testing)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: grade-pr-${{ github.event.inputs.pr_number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout default branch (grading config comes from here)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Grade submission with LLM judge
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.inputs.pr_number }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python grading/grade.py

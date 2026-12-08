@@ -1,0 +1,42 @@
+name: validate-submission
+
+# Phase 1: deterministic checks on the student's PR.
+# Runs in the fork/PR context: read-only GITHUB_TOKEN, no secrets, so students
+# cannot tamper with grading. Results are visible in the PR "Checks" tab.
+# The LLM grading happens in grade-pr.yml (workflow_run, base-repo context).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'Sesion*/entregas/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate PR conventions and notebook
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python grading/validate_pr.py

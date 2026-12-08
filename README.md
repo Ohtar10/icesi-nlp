@@ -61,3 +61,30 @@ Los notebooks pueden ser ejecutados en Google Colab de forma individual y auto-s
 - [Herramientas y agentes con Ollama](./Sesion6/1-herramientas-y-agentes-con-ollama.ipynb)
 - [MCP con LangChain y Ollama](./Sesion6/2-mcp-langchain-ollama.ipynb)
 - [Chatbot con MCP, Ollama y Gradio](./Sesion6/3-chatbot-con-mcp-y-gradio.ipynb) *(opcional avanzado)*
+
+## Entregables y autograding (GitHub Actions)
+
+Cada sesión tiene una tarea semanal que se entrega como un **Pull Request desde tu fork** de este repositorio. El PR **nunca se mergea**: su único propósito es disparar la validación y la pre-calificación automática de tu notebook.
+
+### Cómo entregar (una sesión por PR)
+
+1. Haz **fork** de este repositorio.
+2. Crea una **rama nueva desde `main`** de tu fork (nunca desde la rama de una entrega anterior). Desde la web: *Branches → New branch → base: `main`*, nombre sugerido `entrega-sesionN`.
+3. Sube tu notebook con *Add file → Upload files* a la ruta exacta:
+   ```
+   SesionN/entregas/<tu-usuario-de-github>.ipynb
+   ```
+4. Abre el PR contra este repositorio con un título que empiece con `[SesionN]`, p. ej. `[Sesion2] Clasificación de reseñas con BERT`.
+5. **La primera vez** que abras un PR verás que los workflows piden aprobación: avísale al profesor para que haga clic en *Approve and run* una sola vez; de ahí en adelante todo corre automático.
+6. Revisa el resultado en la pestaña **Checks** del PR (validación automática) y en los **comentarios** del PR (reporte con la rúbrica). Itera con nuevos commits al mismo PR.
+
+### Reglas
+
+- **Un PR = una sesión.** El PR solo puede contener tu archivo `SesionN/entregas/<tu-usuario>.ipynb`.
+- No modifiques los notebooks de referencia (`SesionN/*.ipynb`), ni las carpetas `.github/` o `grading/`.
+- Ejecuta todas las celdas antes de entregar (Kernel → Restart & Run All) para que el notebook tenga salidas de ejecución.
+- El nombre del archivo debe ser exactamente tu usuario de GitHub.
+
+### ¿Qué evalúa el autograding?
+
+La rúbrica (en [`grading/rubric.md`](grading/rubric.md)) califica 4 dimensiones de 0 a 2 puntos cada una: notebook completo, reproducibilidad (por las salidas presentes), implementación sobre un dataset nuevo e innovación, más un score de contenido generado por IA que penaliza la nota. La calificación final la confirma el profesor.
